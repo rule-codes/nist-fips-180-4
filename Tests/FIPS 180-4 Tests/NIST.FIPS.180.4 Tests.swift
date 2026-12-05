@@ -108,10 +108,10 @@ struct `NIST.FIPS.180.4 Tests` {
 
         @Test
         func `digest lengths match the standard`() {
-            #expect(NIST.FIPS.`180`.`4`.SHA1.digest([]).bytes.count == NIST.FIPS.`180`.`4`.SHA1.digestLength)
-            #expect(NIST.FIPS.`180`.`4`.SHA256.digest([]).bytes.count == NIST.FIPS.`180`.`4`.SHA256.digestLength)
-            #expect(NIST.FIPS.`180`.`4`.SHA384.digest([]).bytes.count == NIST.FIPS.`180`.`4`.SHA384.digestLength)
-            #expect(NIST.FIPS.`180`.`4`.SHA512.digest([]).bytes.count == NIST.FIPS.`180`.`4`.SHA512.digestLength)
+            #expect(NIST.FIPS.`180`.`4`.SHA1.digest([]).count == NIST.FIPS.`180`.`4`.SHA1.digestLength)
+            #expect(NIST.FIPS.`180`.`4`.SHA256.digest([]).count == NIST.FIPS.`180`.`4`.SHA256.digestLength)
+            #expect(NIST.FIPS.`180`.`4`.SHA384.digest([]).count == NIST.FIPS.`180`.`4`.SHA384.digestLength)
+            #expect(NIST.FIPS.`180`.`4`.SHA512.digest([]).count == NIST.FIPS.`180`.`4`.SHA512.digestLength)
         }
 
         @Test
@@ -150,5 +150,45 @@ extension `NIST.FIPS.180.4 Tests` {
         hasher.update(rest.span.bytes)
         #expect(hasher.finalize() == NIST.FIPS.`180`.`4`.SHA256.digest(message))
         #expect(NIST.FIPS.`180`.`4`.SHA256.Hasher().finalize().hex == NIST.FIPS.`180`.`4`.SHA256.digest([]).hex)
+    }
+}
+
+extension `NIST.FIPS.180.4 Tests` {
+    static let pieces = [0, 1, 55, 56, 63, 64, 65, 111, 112, 127, 128, 129, 4096, 30_000]
+
+    static let message = (0..<100_000).map { Byte(bitPattern: UInt8(truncatingIfNeeded: $0 &* 31)) }
+
+    @Test
+    func `A SHA-1, SHA-384 or SHA-512 digest fed in pieces is the digest of the whole message`() {
+        var sha1 = NIST.FIPS.`180`.`4`.SHA1.Hasher()
+        var sha384 = NIST.FIPS.`180`.`4`.SHA384.Hasher()
+        var sha512 = NIST.FIPS.`180`.`4`.SHA512.Hasher()
+        var start = 0
+        for size in Self.pieces {
+            let piece = Array(Self.message[start..<start + size])
+            sha1.update(piece)
+            sha384.update(piece)
+            sha512.update(piece)
+            start += size
+        }
+        let rest: [UInt8] = Self.message[start...].map(\.bitPattern)
+        sha1.update(rest.span.bytes)
+        sha384.update(rest.span.bytes)
+        sha512.update(rest.span.bytes)
+        #expect(sha1.finalize() == NIST.FIPS.`180`.`4`.SHA1.digest(Self.message))
+        #expect(sha384.finalize() == NIST.FIPS.`180`.`4`.SHA384.digest(Self.message))
+        #expect(sha512.finalize() == NIST.FIPS.`180`.`4`.SHA512.digest(Self.message))
+    }
+
+    @Test
+    func `A digest holds its bytes in its count, its span and its array`() {
+        let digest = NIST.FIPS.`180`.`4`.SHA384.digest(Self.abc)
+        let bytes = digest.bytes
+        #expect(digest.count == 48)
+        #expect(digest.span.count == 48)
+        #expect(digest.span[47] == bytes[47])
+        #expect(NIST.FIPS.`180`.`4`.Digest(bytes: bytes) == digest)
+        #expect(NIST.FIPS.`180`.`4`.Digest(bytes: bytes).hashValue == digest.hashValue)
+        #expect(NIST.FIPS.`180`.`4`.Digest(bytes: []) != digest)
     }
 }

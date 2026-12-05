@@ -22,7 +22,9 @@ let package = Package(
             url: "https://github.com/rule-codes/byte",
             branch: "main"
         ),
-        .package(url: "https://github.com/rule-codes/binary", branch: "main", traits: ["Base"]),
+        .package(url: "https://github.com/rule-codes/benchmark", branch: "main"),
+        .package(url: "https://github.com/rule-codes/apple-darwin", branch: "main"),
+        .package(url: "https://github.com/rule-codes/linux-kernel", branch: "main"),
     ],
     targets: [
         .target(
@@ -30,7 +32,6 @@ let package = Package(
             dependencies: [
                 .product(name: "NIST", package: "nist"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Binary", package: "binary"),
             ]
         ),
         .target(
@@ -46,6 +47,15 @@ let package = Package(
             dependencies: [
                 .target(name: "FIPS 180-4"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Benchmark", package: "benchmark"),
+                .product(name: "Apple Darwin", package: "apple-darwin", condition: .when(platforms: [.macOS])),
+                .product(name: "Apple Darwin Memory", package: "apple-darwin", condition: .when(platforms: [.macOS])),
+                .product(name: "Linux Kernel", package: "linux-kernel", condition: .when(platforms: [.linux])),
+                .product(
+                    name: "Linux Kernel Memory Standard",
+                    package: "linux-kernel",
+                    condition: .when(platforms: [.linux])
+                ),
             ]
         ),
     ],

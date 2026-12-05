@@ -155,15 +155,15 @@ extension NIST.FIPS.`180`.`4`.SHA256.Hasher {
             shift -= 8
         }
         copy.compressBuffer()
-        let words = [copy.h0, copy.h1, copy.h2, copy.h3, copy.h4, copy.h5, copy.h6, copy.h7]
-        var result: [Byte] = []
-        result.reserveCapacity(32)
-        for word in words {
-            result.append(Byte(UInt8(truncatingIfNeeded: word >> 24)))
-            result.append(Byte(UInt8(truncatingIfNeeded: word >> 16)))
-            result.append(Byte(UInt8(truncatingIfNeeded: word >> 8)))
-            result.append(Byte(UInt8(truncatingIfNeeded: word)))
-        }
-        return NIST.FIPS.`180`.`4`.Digest(bytes: result)
+        var result = InlineArray<64, Byte>(repeating: Byte(bitPattern: 0))
+        result.store(copy.h0, at: 0)
+        result.store(copy.h1, at: 4)
+        result.store(copy.h2, at: 8)
+        result.store(copy.h3, at: 12)
+        result.store(copy.h4, at: 16)
+        result.store(copy.h5, at: 20)
+        result.store(copy.h6, at: 24)
+        result.store(copy.h7, at: 28)
+        return NIST.FIPS.`180`.`4`.Digest(storage: result, count: 32)
     }
 }
