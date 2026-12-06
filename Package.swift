@@ -17,7 +17,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
-        .package(url: "https://github.com/rule-codes/nist", branch: "main"),
+        .package(url: "https://github.com/rule-codes/nist-fips", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/byte",
             branch: "main"
@@ -30,7 +30,7 @@ let package = Package(
         .target(
             name: "FIPS 180-4 Digest",
             dependencies: [
-                .product(name: "NIST", package: "nist"),
+                .product(name: "NIST FIPS", package: "nist-fips"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
