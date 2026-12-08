@@ -1,5 +1,0 @@
-description: "FIPS 180-4 Secure Hash Standard in Swift: SHA-1, SHA-256, SHA-384 and SHA-512 digests and their hex form."
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: standard
