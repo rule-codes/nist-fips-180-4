@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "fips-180-4",
+    name: "nist-fips-180-4",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
