@@ -2,9 +2,6 @@ public import Byte
 public import Standard_Library_Extensions_Span
 
 extension NIST.FIPS.`180`.`4`.SHA512 {
-    /// A SHA-512 digest of bytes fed a piece at a time, each piece read where it lies: feeding the pieces of a
-    /// message gives the digest of the whole message, as `SHA512.digest(_:)` does. SHA-384 runs on it with its own
-    /// initial values and a shorter output.
     public struct Hasher: Sendable {
         var h0: UInt64
         var h1: UInt64
@@ -14,9 +11,7 @@ extension NIST.FIPS.`180`.`4`.SHA512 {
         var h5: UInt64
         var h6: UInt64
         var h7: UInt64
-        /// The 64-bit words of the digest.
         let outputWords: Int
-        /// The bytes fed since the last whole block, in its first `pending`.
         var buffer = InlineArray<128, UInt8>(repeating: 0)
         var pending = 0
         var totalBytes: UInt64 = 0
@@ -65,7 +60,6 @@ extension NIST.FIPS.`180`.`4`.SHA512.Hasher {
         0x4cc5_d4be_cb3e_42b6, 0x597f_299c_fc65_7e2a, 0x5fcb_6fab_3ad6_faec, 0x6c44_198c_4a47_5817,
     ]
 
-    /// Feeds the next bytes of the message.
     public mutating func update(_ bytes: borrowing Span.Raw) {
         let count = bytes.byteCount
         totalBytes &+= UInt64(count)
@@ -89,7 +83,6 @@ extension NIST.FIPS.`180`.`4`.SHA512.Hasher {
         }
     }
 
-    /// Feeds the next bytes of the message.
     public mutating func update(_ bytes: [Byte]) {
         unsafe update(bytes.span.bytes)
     }
@@ -100,7 +93,6 @@ extension NIST.FIPS.`180`.`4`.SHA512.Hasher {
         pending = 0
     }
 
-    /// Takes in whole blocks, each read where it lies. `bytes` holds at least `blocks` of them past `offset`.
     private mutating func compress(_ bytes: borrowing Span.Raw, from offset: Int, blocks: Int) {
         guard blocks > 0 else { return }
         let k = Self.k
@@ -162,7 +154,6 @@ extension NIST.FIPS.`180`.`4`.SHA512.Hasher {
         }
     }
 
-    /// The digest of every byte fed so far. Feeding more afterwards continues the same message.
     public func finalize() -> NIST.FIPS.`180`.`4`.Digest {
         var copy = self
         let bitLengthHigh = copy.totalBytes >> 61

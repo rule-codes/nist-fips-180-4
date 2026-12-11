@@ -2,8 +2,6 @@ public import Byte
 public import Standard_Library_Extensions_Span
 
 extension NIST.FIPS.`180`.`4`.SHA384 {
-    /// A SHA-384 digest of bytes fed a piece at a time, each piece read where it lies: feeding the pieces of a
-    /// message gives the digest of the whole message, as `SHA384.digest(_:)` does.
     public struct Hasher: Sendable {
         var base = NIST.FIPS.`180`.`4`.SHA512.Hasher(
             initial: (
@@ -19,17 +17,14 @@ extension NIST.FIPS.`180`.`4`.SHA384 {
 
 extension NIST.FIPS.`180`.`4`.SHA384.Hasher {
 
-    /// Feeds the next bytes of the message.
     public mutating func update(_ bytes: borrowing Span.Raw) {
         base.update(bytes)
     }
 
-    /// Feeds the next bytes of the message.
     public mutating func update(_ bytes: [Byte]) {
         base.update(bytes)
     }
 
-    /// The digest of every byte fed so far. Feeding more afterwards continues the same message.
     public func finalize() -> NIST.FIPS.`180`.`4`.Digest {
         base.finalize()
     }

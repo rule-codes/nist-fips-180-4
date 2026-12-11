@@ -2,8 +2,6 @@ public import Byte
 public import Standard_Library_Extensions_Span
 
 extension NIST.FIPS.`180`.`4`.SHA256 {
-    /// A SHA-256 digest of bytes fed a piece at a time, each piece read where it lies: feeding the pieces of a
-    /// message gives the digest of the whole message, as `FIPS_180_4.SHA256.digest(_:)` does.
     public struct Hasher: Sendable {
         var h0: UInt32 = 0x6a09_e667
         var h1: UInt32 = 0xbb67_ae85
@@ -13,7 +11,6 @@ extension NIST.FIPS.`180`.`4`.SHA256 {
         var h5: UInt32 = 0x9b05_688c
         var h6: UInt32 = 0x1f83_d9ab
         var h7: UInt32 = 0x5be0_cd19
-        /// The bytes fed since the last whole block, in its first `pending`.
         var buffer = InlineArray<64, UInt8>(repeating: 0)
         var pending = 0
         var totalBytes: UInt64 = 0
@@ -34,7 +31,6 @@ extension NIST.FIPS.`180`.`4`.SHA256.Hasher {
         0x748f_82ee, 0x78a5_636f, 0x84c8_7814, 0x8cc7_0208, 0x90be_fffa, 0xa450_6ceb, 0xbef9_a3f7, 0xc671_78f2,
     ]
 
-    /// Feeds the next bytes of the message.
     public mutating func update(_ bytes: borrowing Span.Raw) {
         let count = bytes.byteCount
         totalBytes &+= UInt64(count)
@@ -58,7 +54,6 @@ extension NIST.FIPS.`180`.`4`.SHA256.Hasher {
         }
     }
 
-    /// Feeds the next bytes of the message.
     public mutating func update(_ bytes: [Byte]) {
         unsafe update(bytes.span.bytes)
     }
@@ -69,7 +64,6 @@ extension NIST.FIPS.`180`.`4`.SHA256.Hasher {
         pending = 0
     }
 
-    /// Takes in whole blocks, each read where it lies. `bytes` holds at least `blocks` of them past `offset`.
     private mutating func compress(_ bytes: borrowing Span.Raw, from offset: Int, blocks: Int) {
         guard blocks > 0 else { return }
         let k = Self.k
@@ -131,7 +125,6 @@ extension NIST.FIPS.`180`.`4`.SHA256.Hasher {
         }
     }
 
-    /// The digest of every byte fed so far. Feeding more afterwards continues the same message.
     public func finalize() -> NIST.FIPS.`180`.`4`.Digest {
         var copy = self
         let bitLength = copy.totalBytes &* 8

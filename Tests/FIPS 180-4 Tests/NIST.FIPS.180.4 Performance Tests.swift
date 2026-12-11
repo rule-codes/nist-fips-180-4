@@ -13,9 +13,6 @@
     #endif
 
     extension `NIST.FIPS.180.4 Tests` {
-        /// The allocation calls of each named call, counted on the thread that runs it, past those of an empty body.
-        /// A call runs once before it is counted, so a value made once per process is not in the count. The counts
-        /// hold for optimized code, so the suite runs in a release build (`swift test -c release`) only.
         @Suite(.serialized)
         struct Performance {
             static let short: [Byte] = Array("abc".utf8).map(Byte.init(_:))
@@ -30,7 +27,6 @@
                 return counted > idle ? counted - idle : 0
             }
 
-            /// The allocation calls `body` makes on the calling thread.
             static func count(_ body: () -> Void) -> UInt {
                 #if os(macOS)
                     Apple_Darwin::Darwin.Memory.Allocation.Count.measure(body).calls.rawValue
@@ -73,7 +69,6 @@
                 #expect(Self.calls { Benchmark.consume(one.hashValue) } == 0)
             }
 
-            /// A new string or array is the allocation the caller asks for, and the only one.
             @Test
             func `hex and bytes make the one allocation of their result`() {
                 let digest = NIST.FIPS.`180`.`4`.SHA256.digest(Self.short)

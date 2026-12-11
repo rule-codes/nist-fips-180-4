@@ -2,15 +2,12 @@ public import Byte
 public import Standard_Library_Extensions_Span
 
 extension NIST.FIPS.`180`.`4`.SHA1 {
-    /// A SHA-1 digest of bytes fed a piece at a time, each piece read where it lies: feeding the pieces of a
-    /// message gives the digest of the whole message, as `SHA1.digest(_:)` does.
     public struct Hasher: Sendable {
         var h0: UInt32 = 0x6745_2301
         var h1: UInt32 = 0xefcd_ab89
         var h2: UInt32 = 0x98ba_dcfe
         var h3: UInt32 = 0x1032_5476
         var h4: UInt32 = 0xc3d2_e1f0
-        /// The bytes fed since the last whole block, in its first `pending`.
         var buffer = InlineArray<64, UInt8>(repeating: 0)
         var pending = 0
         var totalBytes: UInt64 = 0
@@ -21,7 +18,6 @@ extension NIST.FIPS.`180`.`4`.SHA1 {
 
 extension NIST.FIPS.`180`.`4`.SHA1.Hasher {
 
-    /// Feeds the next bytes of the message.
     public mutating func update(_ bytes: borrowing Span.Raw) {
         let count = bytes.byteCount
         totalBytes &+= UInt64(count)
@@ -45,7 +41,6 @@ extension NIST.FIPS.`180`.`4`.SHA1.Hasher {
         }
     }
 
-    /// Feeds the next bytes of the message.
     public mutating func update(_ bytes: [Byte]) {
         unsafe update(bytes.span.bytes)
     }
@@ -56,7 +51,6 @@ extension NIST.FIPS.`180`.`4`.SHA1.Hasher {
         pending = 0
     }
 
-    /// Takes in whole blocks, each read where it lies. `bytes` holds at least `blocks` of them past `offset`.
     private mutating func compress(_ bytes: borrowing Span.Raw, from offset: Int, blocks: Int) {
         guard blocks > 0 else { return }
         var w = InlineArray<16, UInt32>(repeating: 0)
@@ -114,7 +108,6 @@ extension NIST.FIPS.`180`.`4`.SHA1.Hasher {
         }
     }
 
-    /// The digest of every byte fed so far. Feeding more afterwards continues the same message.
     public func finalize() -> NIST.FIPS.`180`.`4`.Digest {
         var copy = self
         let bitLength = copy.totalBytes &* 8

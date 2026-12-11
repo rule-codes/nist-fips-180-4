@@ -2,11 +2,9 @@ public import Byte
 
 extension NIST.FIPS.`180`.`4` {
 
-    /// The bytes a FIPS 180-4 hash function produces, held in the value itself: at most 64, the length of SHA-512.
     public struct Digest: Sendable {
         package var storage: InlineArray<64, Byte>
 
-        /// The number of bytes: 20, 28, 32, 48 or 64 for a digest a hash function produced.
         public let count: Int
 
         package init(storage: InlineArray<64, Byte>, count: Int) {
@@ -14,7 +12,6 @@ extension NIST.FIPS.`180`.`4` {
             self.count = count
         }
 
-        /// A digest of `bytes`, at most 64 of them.
         public init(bytes: [Byte]) {
             precondition(bytes.count <= 64, "a FIPS 180-4 digest holds at most 64 bytes")
             var storage = InlineArray<64, Byte>(repeating: Byte(bitPattern: 0))
@@ -28,7 +25,6 @@ extension NIST.FIPS.`180`.`4` {
 
 extension NIST.FIPS.`180`.`4`.Digest {
 
-    /// The bytes, read where they lie.
     public var span: Span<Byte> {
         @_lifetime(borrow self)
         borrowing get {
@@ -36,7 +32,6 @@ extension NIST.FIPS.`180`.`4`.Digest {
         }
     }
 
-    /// The bytes as a new array.
     public var bytes: [Byte] {
         var result: [Byte] = []
         result.reserveCapacity(count)
@@ -72,11 +67,8 @@ extension NIST.FIPS.`180`.`4`.Digest: Hashable {
 
 extension NIST.FIPS.`180`.`4`.Digest {
 
-    /// The byte counts FIPS 180-4's hash functions produce: SHA-1, SHA-224, SHA-256, SHA-384 and SHA-512. SHA-512/224
-    /// and SHA-512/256 share 28 and 32.
     public static let lengths: Swift::Set<Int> = [20, 28, 32, 48, 64]
 
-    /// Whether a FIPS 180-4 hash function produces digests of `count` bytes.
     static func isLength(_ count: Int) -> Bool {
         switch count {
         case 20, 28, 32, 48, 64: true
@@ -84,7 +76,6 @@ extension NIST.FIPS.`180`.`4`.Digest {
         }
     }
 
-    /// The digest in lowercase hexadecimal, two digits a byte.
     public var hex: String {
         String(unsafeUninitializedCapacity: count &* 2) { buffer in
             let bytes = span
@@ -97,7 +88,6 @@ extension NIST.FIPS.`180`.`4`.Digest {
         }
     }
 
-    /// The digest lowercase `hex` spells, or `nil` when it isn't lowercase hex of a length FIPS 180-4 produces.
     public init?(hex: String) {
         let utf8 = hex.utf8
         guard utf8.count % 2 == 0, Self.isLength(utf8.count / 2) else { return nil }
