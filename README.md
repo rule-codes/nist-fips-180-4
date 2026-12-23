@@ -1,6 +1,6 @@
 # nist-fips-180-4
 
-Use this package when you need a SHA-1, SHA-256, SHA-384 or SHA-512 digest of bytes, or need to check that a string is such a digest in hex.
+The old name of nist-fips-180: use that package. This one only forwards to it and is archived once nothing uses it.
 
 Class: standard.
 
@@ -27,13 +27,4 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ### NIST_FIPS_180_4
 
-- `NIST.FIPS.180-4` (enum)
-- `NIST.FIPS.180-4.Digest` (struct)
-- `NIST.FIPS.180-4.SHA1` (enum)
-- `NIST.FIPS.180-4.SHA1.Hasher` (struct)
-- `NIST.FIPS.180-4.SHA256` (enum)
-- `NIST.FIPS.180-4.SHA256.Hasher` (struct)
-- `NIST.FIPS.180-4.SHA384` (enum)
-- `NIST.FIPS.180-4.SHA384.Hasher` (struct)
-- `NIST.FIPS.180-4.SHA512` (enum)
-- `NIST.FIPS.180-4.SHA512.Hasher` (struct)
+- `NIST.FIPS.180-4` (typealias)

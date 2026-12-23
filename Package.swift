@@ -15,39 +15,19 @@ let package = Package(
         .library(name: "NIST FIPS 180-4", targets: ["NIST FIPS 180-4"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
-        .package(url: "https://github.com/rule-codes/nist-fips", branch: "main"),
-        .package(
-            url: "https://github.com/rule-codes/byte",
-            branch: "main"
-        ),
-        .package(url: "https://github.com/rule-codes/benchmark", branch: "main"),
-        .package(url: "https://github.com/rule-codes/apple-darwin", branch: "main"),
-        .package(url: "https://github.com/rule-codes/linux-kernel", branch: "main"),
+        .package(url: "https://github.com/rule-codes/nist-fips-180", branch: "main")
     ],
     targets: [
         .target(
             name: "NIST FIPS 180-4",
             dependencies: [
-                .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
-                .product(name: "NIST FIPS", package: "nist-fips"),
-                .product(name: "Byte", package: "byte"),
+                .product(name: "NIST FIPS 180", package: "nist-fips-180")
             ]
         ),
         .testTarget(
             name: "NIST FIPS 180-4 Tests",
             dependencies: [
-                .target(name: "NIST FIPS 180-4"),
-                .product(name: "Byte", package: "byte"),
-                .product(name: "Benchmark", package: "benchmark"),
-                .product(name: "Apple Darwin", package: "apple-darwin", condition: .when(platforms: [.macOS])),
-                .product(name: "Apple Darwin Memory", package: "apple-darwin", condition: .when(platforms: [.macOS])),
-                .product(name: "Linux Kernel", package: "linux-kernel", condition: .when(platforms: [.linux])),
-                .product(
-                    name: "Linux Kernel Memory Standard",
-                    package: "linux-kernel",
-                    condition: .when(platforms: [.linux])
-                ),
+                .target(name: "NIST FIPS 180-4")
             ]
         ),
     ],

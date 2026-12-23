@@ -1,5 +1,5 @@
-public import NIST_FIPS
+public import NIST_FIPS_180
 
 extension NIST.FIPS {
-    public enum `180-4` {}
+    public typealias `180-4` = `180`
 }
